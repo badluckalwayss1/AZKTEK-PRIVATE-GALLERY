@@ -37,18 +37,18 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import java.security.MessageDigest
 
-private val bg = Color(0xFF17191E)
-private val panel = Color(0xFF252830)
-private val blue = Color(0xFF168BEB)
-private val ink = Color(0xFFF3F4F6)
+private val bg = Color(0xFFF4F4F5)
+private val panel = Color(0xFFFFFFFF)
+private val blue = Color(0xFF1976D2)
+private val ink = Color(0xFF202124)
 private const val KEY_ALIAS = "aztek_gallery_key"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(23,25,30)
-        window.navigationBarColor = android.graphics.Color.rgb(23,25,30)
-        window.decorView.systemUiVisibility = 0
+        window.statusBarColor = android.graphics.Color.rgb(244,244,245)
+        window.navigationBarColor = android.graphics.Color.rgb(244,244,245)
+        window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         setContent { GalleryApp() }
     }
 }
@@ -63,7 +63,7 @@ fun GalleryApp() {
     var showPin by remember { mutableStateOf(false) }
     var pinError by remember { mutableStateOf(false) }
     var files by remember { mutableStateOf(vaultFiles(context)) }
-    var message by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }\n    var deleteTarget by remember { mutableStateOf<File?>(null) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(100)) { uris ->
         var count = 0
@@ -72,12 +72,12 @@ fun GalleryApp() {
         message = "$count item(s) encrypted into your private vault"
     }
 
-    MaterialTheme(colorScheme = darkColorScheme(background = bg, surface = panel, primary = blue)) {
+    MaterialTheme(colorScheme = lightColorScheme(background = bg, surface = panel, primary = blue, onBackground = ink, onSurface = ink)) {
         Column(Modifier.fillMaxSize().background(bg).padding(horizontal = 18.dp)) {
             Spacer(Modifier.height(14.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("AZKTEK", color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                Text("PRIVATE GALLERY", color = Color.LightGray, fontSize = 12.sp)
+                Text("PRIVATE GALLERY", color = Color(0xFF686868), fontSize = 12.sp)
                 Icon(Icons.Default.MoreVert, null, tint = ink)
             }
             Spacer(Modifier.height(24.dp))
@@ -92,7 +92,7 @@ fun GalleryApp() {
                 item { AlbumTile("Private Vault", "${files.size} encrypted items", Icons.Default.Lock, Color(0xFF090B0F)) { if (pin.isEmpty()) showPin = true else unlocked = true } }
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column { Text("Utilities", color = ink, fontWeight = FontWeight.SemiBold); Text("Recently deleted", color = Color.Gray, fontSize = 12.sp) }
+                Column { Text("Utilities", color = ink, fontWeight = FontWeight.SemiBold); Text("Recently deleted", color = Color(0xFF777777), fontSize = 12.sp) }
                 Text(" ${files.size} items ", color = Color.Gray, fontSize = 12.sp)
             }
             Box(Modifier.fillMaxWidth().padding(bottom = 14.dp), contentAlignment = Alignment.Center) {
@@ -112,7 +112,7 @@ fun GalleryApp() {
                 else pinError = true
             } else pinError = true
         } }, dismissButton = { TextButton2("Cancel") { showPin = false; entered = "" } }, containerColor = panel)
-        if (unlocked) AlertDialog(onDismissRequest = { unlocked = false }, title = { Text("Private Vault") }, text = {
+        if (deleteTarget != null) AlertDialog(onDismissRequest = { deleteTarget = null }, title = { Text("Remove item?") }, text = { Text("This removes the encrypted copy from AZKTEK Private Gallery. The original file on your phone will not be deleted.") }, confirmButton = { TextButton2("Remove") { deleteTarget?.delete(); deleteTarget = null; files = vaultFiles(context) } }, dismissButton = { TextButton2("Cancel") { deleteTarget = null } }, containerColor = panel)\n        if (unlocked) AlertDialog(onDismissRequest = { unlocked = false }, title = { Text("Private Vault") }, text = {
             Column {
                 Text("Encrypted files stored only on this device.", color = Color.LightGray)
                 Spacer(Modifier.height(12.dp))

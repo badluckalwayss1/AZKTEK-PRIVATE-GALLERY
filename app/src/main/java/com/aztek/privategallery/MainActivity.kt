@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
 fun GalleryApp() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("gallery", Context.MODE_PRIVATE) }
-    var pin by remember { mutableStateOf("") }
+    var pin by remember { mutableStateOf(if (prefs.getString("pin_hash", "").isNullOrEmpty()) "" else "SET") }
     var entered by remember { mutableStateOf("") }
     var unlocked by remember { mutableStateOf(false) }
     var showPin by remember { mutableStateOf(false) }

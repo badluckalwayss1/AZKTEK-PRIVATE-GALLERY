@@ -63,7 +63,8 @@ fun GalleryApp() {
     var showPin by remember { mutableStateOf(false) }
     var pinError by remember { mutableStateOf(false) }
     var files by remember { mutableStateOf(vaultFiles(context)) }
-    var message by remember { mutableStateOf("") }\n    var deleteTarget by remember { mutableStateOf<File?>(null) }
+    var message by remember { mutableStateOf("") }
+    var deleteTarget by remember { mutableStateOf<File?>(null) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(100)) { uris ->
         var count = 0
@@ -112,13 +113,15 @@ fun GalleryApp() {
                 else pinError = true
             } else pinError = true
         } }, dismissButton = { TextButton2("Cancel") { showPin = false; entered = "" } }, containerColor = panel)
-        if (deleteTarget != null) AlertDialog(onDismissRequest = { deleteTarget = null }, title = { Text("Remove item?") }, text = { Text("This removes the encrypted copy from AZKTEK Private Gallery. The original file on your phone will not be deleted.") }, confirmButton = { TextButton2("Remove") { deleteTarget?.delete(); deleteTarget = null; files = vaultFiles(context) } }, dismissButton = { TextButton2("Cancel") { deleteTarget = null } }, containerColor = panel)\n        if (unlocked) AlertDialog(onDismissRequest = { unlocked = false }, title = { Text("Private Vault") }, text = {
+        if (deleteTarget != null) AlertDialog(onDismissRequest = { deleteTarget = null }, title = { Text("Remove item?") }, text = { Text("This removes the encrypted copy from AZKTEK Private Gallery. The original file on your phone will not be deleted.") }, confirmButton = { TextButton2("Remove") { deleteTarget?.delete(); deleteTarget = null; files = vaultFiles(context) } }, dismissButton = { TextButton2("Cancel") { deleteTarget = null } }, containerColor = panel)
+        if (unlocked) AlertDialog(onDismissRequest = { unlocked = false }, title = { Text("Private Vault") }, text = {
             Column {
                 Text("Encrypted files stored only on this device.", color = Color.LightGray)
                 Spacer(Modifier.height(12.dp))
                 if (files.isEmpty()) Text("No hidden photos or videos yet.")
                 files.forEach { f -> Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Lock, null, tint = blue); Spacer(Modifier.width(8.dp)); Text(f.name, Modifier.weight(1f), color = ink, fontSize = 12.sp)
+                    TextButton2("Remove") { deleteTarget = f }
                 } }
             }
         }, confirmButton = { TextButton2("Lock") { unlocked = false } }, dismissButton = { TextButton2("Import more") { unlocked = false; picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) } }, containerColor = panel)
@@ -133,7 +136,7 @@ fun AlbumTile(title: String, subtitle: String, icon: androidx.compose.ui.graphic
         }
         Column(Modifier.padding(9.dp)) {
             Text(title, color = ink, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-            Text(subtitle, color = Color.LightGray, fontSize = 10.sp, maxLines = 1)
+            Text(subtitle, color = Color(0xFF555555), fontSize = 10.sp, maxLines = 1)
         }
     }
 }

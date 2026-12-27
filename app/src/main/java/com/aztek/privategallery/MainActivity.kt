@@ -243,7 +243,7 @@ private fun iconFor(category: String) = when (category) {
 }
 
 private fun categoryOf(file: File): String {
-    val prefix = file.name.substringBefore('_')
+    val prefix = file.name.substringBefore('_').replace("-", " ")
     return when (prefix) {
         "Photos", "Videos", "Screenshots", "Audio", "Edited Images", "Secret" -> prefix
         else -> "Secret"
